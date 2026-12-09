@@ -13,6 +13,7 @@ const __dirname = path.dirname(__filename);
 async function startServer(): Promise<void> {
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
 
   app.use(attachRequestId);
   app.use('/api/v1', (req: Request, res: Response, next: express.NextFunction) => {
@@ -44,7 +45,7 @@ async function startServer(): Promise<void> {
 
   app.use(apiErrorHandler);
 
-  const isProd = process.env.NODE_ENV === 'production';
+  const isProd = process.env.NODE_ENV === 'production' || process.env.RENDER === 'true';
 
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
@@ -58,8 +59,8 @@ async function startServer(): Promise<void> {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir, { index: false }));
-    app.get('/{*splat}', (_req: Request, res: Response) => {
+    app.use(express.static(distDir));
+    app.get('*', (_req: Request, res: Response) => {
       const indexFile = path.join(distDir, 'index.html');
       if (fs.existsSync(indexFile)) {
         res.sendFile(indexFile);
