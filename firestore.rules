@@ -1,0 +1,562 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'niranjan.rathore_cs26@gla.ac.in';
+    }
+
+    function hasUserProfile() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function currentUserProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isStaff() {
+      return isVerifiedUser() &&
+        hasUserProfile() &&
+        currentUserProfile().roles.staff == true;
+    }
+
+    function isFaqAdmin() {
+      return isVerifiedUser() &&
+        hasUserProfile() &&
+        (currentUserProfile().roles.faq_admin == true || currentUserProfile().roles.staff == true);
+    }
+
+    function isValidTwoRoleSelection(data) {
+      return (data.role == 'user' && data.roles.staff == false && data.roles.faq_admin == false) ||
+        (data.role == 'staff' && data.roles.staff == true && data.roles.faq_admin == true);
+    }
+
+    function isNullableString(val, maxLen) {
+      return val == null || (val is string && val.size() <= maxLen);
+    }
+
+    function isValidHttpUrl(val) {
+      return val is string &&
+        val.size() >= 8 &&
+        val.size() <= 2048 &&
+        val.matches('^https?://[^\\s]+$');
+    }
+
+    function isValidHttpUrlOrNull(val) {
+      return val == null || isValidHttpUrl(val);
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'display_name', 'email', 'roles', 'roleLabel', 'created_at', 'updated_at']) &&
+        data.keys().hasOnly(['id', 'display_name', 'email', 'role', 'roles', 'roleLabel', 'created_at', 'updated_at']) &&
+        isValidId(data.id) &&
+        data.display_name is string && data.display_name.size() >= 1 && data.display_name.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        (!('role' in data) || data.role in ['user', 'staff', 'faq_manager']) &&
+        data.roles is map &&
+        data.roles.keys().hasAll(['staff', 'faq_admin']) &&
+        data.roles.keys().hasOnly(['staff', 'faq_admin']) &&
+        data.roles.staff is bool &&
+        data.roles.faq_admin is bool &&
+        data.roleLabel is string && data.roleLabel.size() >= 1 && data.roleLabel.size() <= 64 &&
+        data.created_at is string && data.created_at.size() >= 10 && data.created_at.size() <= 64 &&
+        data.updated_at is string && data.updated_at.size() >= 10 && data.updated_at.size() <= 64;
+    }
+
+    function isValidFaq(data) {
+      return data.keys().hasAll([
+          'id', 'question', 'answer', 'source_url', 'published',
+          'created_at', 'created_by', 'updated_at', 'updated_by',
+          'published_at', 'published_by', 'last_reviewed_at', 'category'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'question', 'answer', 'source_url', 'published',
+          'created_at', 'created_by', 'updated_at', 'updated_by',
+          'published_at', 'published_by', 'last_reviewed_at', 'category'
+        ]) &&
+        isValidId(data.id) &&
+        data.question is string && data.question.size() >= 5 && data.question.size() <= 300 &&
+        data.answer is string && data.answer.size() >= 1 && data.answer.size() <= 2000 &&
+        isValidHttpUrlOrNull(data.source_url) &&
+        data.published is bool &&
+        // DB-2: CHECK (NOT published OR source_url IS NOT NULL)
+        (!data.published || isValidHttpUrl(data.source_url)) &&
+        data.created_at is string && data.created_at.size() <= 64 &&
+        isValidId(data.created_by) &&
+        data.updated_at is string && data.updated_at.size() <= 64 &&
+        isValidId(data.updated_by) &&
+        isNullableString(data.published_at, 64) &&
+        (data.published_by == null || isValidId(data.published_by)) &&
+        isNullableString(data.last_reviewed_at, 64) &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 80;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll(['id', 'user_id', 'title', 'created_at', 'updated_at']) &&
+        data.keys().hasOnly(['id', 'user_id', 'title', 'created_at', 'updated_at']) &&
+        isValidId(data.id) &&
+        isValidId(data.user_id) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.created_at is string && data.created_at.size() <= 64 &&
+        data.updated_at is string && data.updated_at.size() <= 64;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll([
+          'id', 'conversation_id', 'role', 'body', 'created_at', 'faq_id'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'conversation_id', 'role', 'body', 'created_at',
+          'faq_id', 'answer_status', 'faq_question_snapshot', 'faq_source_url_snapshot',
+          'faq_updated_at', 'faq_last_reviewed_at_snapshot', 'kind',
+          'match_score', 'mode', 'clarification_options',
+          'phrasing_fallback_notice', 'outdated_notice', 'request_id'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.conversation_id) &&
+        data.role in ['user', 'assistant', 'system', 'bot', 'staff'] &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 4000 &&
+        data.created_at is string && data.created_at.size() <= 64 &&
+        (data.faq_id == null || isValidId(data.faq_id)) &&
+        (!('answer_status' in data) || data.answer_status == null || data.answer_status in ['answered', 'unresolved']) &&
+        (!('kind' in data) || data.kind in ['text', 'answer', 'clarification', 'fallback']) &&
+        // DB-2 CHECK 1: answer_status == 'answered' OR kind == 'answer' => faq_id IS NOT NULL
+        (!('answer_status' in data) || data.answer_status != 'answered' || (data.faq_id is string && data.faq_id.size() > 0)) &&
+        (!('kind' in data) || data.kind != 'answer' || (data.faq_id is string && data.faq_id.size() > 0)) &&
+        // DB-2 CHECK 2: faq_id IS NULL OR answer_status == 'answered'
+        (data.faq_id == null || ('answer_status' in data && data.answer_status == 'answered') || ('kind' in data && data.kind == 'answer')) &&
+        (!('faq_updated_at' in data) || isNullableString(data.faq_updated_at, 64)) &&
+        (!('match_score' in data) || data.match_score == null || data.match_score is number) &&
+        (!('mode' in data) || data.mode in ['mock', 'api']) &&
+        (!('faq_question_snapshot' in data) || isNullableString(data.faq_question_snapshot, 300)) &&
+        (!('faq_source_url_snapshot' in data) || isValidHttpUrlOrNull(data.faq_source_url_snapshot)) &&
+        (!('faq_last_reviewed_at_snapshot' in data) || isNullableString(data.faq_last_reviewed_at_snapshot, 64)) &&
+        (!('phrasing_fallback_notice' in data) || data.phrasing_fallback_notice is bool) &&
+        (!('outdated_notice' in data) || isNullableString(data.outdated_notice, 300)) &&
+        (!('request_id' in data) || isNullableString(data.request_id, 128)) &&
+        (!('clarification_options' in data) || (
+          data.clarification_options is list &&
+          data.clarification_options.size() <= 3 &&
+          (data.clarification_options.size() == 0 || data.clarification_options[0] is map)
+        ));
+    }
+
+    function isValidTicket(data) {
+      return data.keys().hasAll([
+          'id', 'reference', 'conversation_id', 'status', 'assigned_to',
+          'created_by', 'created_at', 'updated_at', 'resolved_at', 'version'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'reference', 'conversation_id', 'status', 'assigned_to',
+          'created_by', 'trigger_message_id', 'user_note', 'resolution_note',
+          'faq_suggestion_note', 'created_at', 'updated_at', 'resolved_at', 'version'
+        ]) &&
+        isValidId(data.id) &&
+        data.reference is string && data.reference.size() >= 3 && data.reference.size() <= 32 &&
+        isValidId(data.conversation_id) &&
+        data.status in ['open', 'assigned', 'resolved', 'in_progress'] &&
+        (data.assigned_to == null || isValidId(data.assigned_to)) &&
+        // DB-2: CHECK (status <> 'assigned' OR assigned_to IS NOT NULL)
+        (data.status != 'assigned' || (data.assigned_to is string && data.assigned_to.size() > 0)) &&
+        isValidId(data.created_by) &&
+        (!('trigger_message_id' in data) || data.trigger_message_id == null || isValidId(data.trigger_message_id)) &&
+        (!('user_note' in data) || isNullableString(data.user_note, 500)) &&
+        (!('resolution_note' in data) || isNullableString(data.resolution_note, 2000)) &&
+        (!('faq_suggestion_note' in data) || isNullableString(data.faq_suggestion_note, 500)) &&
+        data.created_at is string && data.created_at.size() <= 64 &&
+        data.updated_at is string && data.updated_at.size() <= 64 &&
+        isNullableString(data.resolved_at, 64) &&
+        data.version is int && data.version >= 1;
+    }
+
+    function isValidTicketTransition(oldStatus, newStatus) {
+      return (oldStatus == 'open' && (newStatus == 'assigned' || newStatus == 'in_progress')) ||
+        (oldStatus == 'assigned' && (newStatus == 'assigned' || newStatus == 'resolved')) ||
+        (oldStatus == 'in_progress' && newStatus == 'resolved') ||
+        (oldStatus == 'resolved' && newStatus == 'open');
+    }
+
+    function isValidTicketEvent(data) {
+      return data.keys().hasAll(['id', 'ticket_id', 'created_at', 'actor_id']) &&
+        data.keys().hasOnly([
+          'id', 'ticket_id', 'created_at', 'actor_id',
+          'event_type', 'old_status', 'new_status', 'note', 'from_value', 'to_value'
+        ]) &&
+        isValidId(data.id) &&
+        isValidId(data.ticket_id) &&
+        data.created_at is string && data.created_at.size() <= 64 &&
+        isValidId(data.actor_id) &&
+        (!('event_type' in data) || data.event_type in ['created', 'assigned', 'status_changed', 'note_added', 'follow_up_added', 'faq_suggested']) &&
+        (!('old_status' in data) || isNullableString(data.old_status, 64)) &&
+        (!('new_status' in data) || isNullableString(data.new_status, 64)) &&
+        (!('note' in data) || isNullableString(data.note, 2000)) &&
+        (!('from_value' in data) || isNullableString(data.from_value, 200)) &&
+        (!('to_value' in data) || isNullableString(data.to_value, 200));
+    }
+
+    function isValidConversationLink(data) {
+      return data.keys().hasAll(['conversation_id', 'ticket_id', 'created_by', 'created_at']) &&
+        data.keys().hasOnly(['conversation_id', 'ticket_id', 'created_by', 'created_at']) &&
+        isValidId(data.conversation_id) &&
+        isValidId(data.ticket_id) &&
+        isValidId(data.created_by) &&
+        data.created_at is string && data.created_at.size() <= 64;
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll([
+          'id', 'thresholdT', 'marginM', 'mode',
+          'simulateApiOutage', 'simulateTicketError', 'simulateOffline', 'updated_at'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'thresholdT', 'marginM', 'mode',
+          'simulateApiOutage', 'simulateSearchFailure', 'simulateTicketError', 'simulateOffline',
+          'updated_at', 'updated_by', 'schema_epoch'
+        ]) &&
+        isValidId(data.id) &&
+        data.thresholdT is number && data.thresholdT >= 0.1 && data.thresholdT <= 0.95 &&
+        data.marginM is number && data.marginM >= 0.0 && data.marginM <= 0.5 &&
+        data.mode in ['mock', 'api'] &&
+        data.simulateApiOutage is bool &&
+        (!('simulateSearchFailure' in data) || data.simulateSearchFailure is bool) &&
+        data.simulateTicketError is bool &&
+        data.simulateOffline is bool &&
+        data.updated_at is string && data.updated_at.size() <= 64 &&
+        (!('updated_by' in data) || isNullableString(data.updated_by, 128)) &&
+        (!('schema_epoch' in data) || isNullableString(data.schema_epoch, 64));
+    }
+
+    function isValidAcceptanceTest(data) {
+      return data.keys().hasAll(['id', 'scenario', 'setup', 'action', 'expectedResult', 'required', 'status', 'tester', 'testedAt', 'notes']) &&
+        data.keys().hasOnly(['id', 'scenario', 'setup', 'action', 'expectedResult', 'required', 'status', 'tester', 'testedAt', 'notes', 'evidenceFile']) &&
+        isValidId(data.id) &&
+        data.scenario is string && data.scenario.size() <= 200 &&
+        data.setup is string && data.setup.size() <= 400 &&
+        data.action is string && data.action.size() <= 400 &&
+        data.expectedResult is string && data.expectedResult.size() <= 600 &&
+        data.required is bool &&
+        data.status in ['pending', 'pass', 'fail'] &&
+        data.tester is string && data.tester.size() <= 120 &&
+        isNullableString(data.testedAt, 64) &&
+        data.notes is string && data.notes.size() <= 500 &&
+        (!('evidenceFile' in data) || isNullableString(data.evidenceFile, 200));
+    }
+
+    // --- Collection Rules ---
+
+    // Users (PII isolation: email only readable by owner, staff, FAQ admin, or bootstrapped admin)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (
+        request.auth.uid == userId || isStaff() || isFaqAdmin() || isBootstrappedAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().id == request.auth.uid || isStaff() || isFaqAdmin() || isBootstrappedAdmin()
+      );
+      allow create: if isVerifiedUser() && isValidId(userId) && isValidUser(incoming()) && (
+        (
+          request.auth.uid == userId &&
+          incoming().id == request.auth.uid &&
+          isValidTwoRoleSelection(incoming())
+        ) || isBootstrappedAdmin()
+      );
+      allow update: if isVerifiedUser() && isValidId(userId) && isValidUser(incoming()) && (
+        (
+          request.auth.uid == userId &&
+          incoming().id == existing().id &&
+          incoming().email == existing().email &&
+          (!('created_at' in existing()) || incoming().created_at == existing().created_at) &&
+          isValidTwoRoleSelection(incoming()) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['display_name', 'role', 'roles', 'roleLabel', 'created_at', 'updated_at'])
+        ) ||
+        (
+          isBootstrappedAdmin() &&
+          incoming().id == existing().id &&
+          (!('created_at' in existing()) || incoming().created_at == existing().created_at)
+        )
+      );
+      allow delete: if false;
+    }
+
+    // FAQs (published == true enforced in rules for non-managers)
+    match /faqs/{faqId} {
+      allow get: if isSignedIn() && isValidId(faqId) && (
+        existing().published == true || isFaqAdmin() || isBootstrappedAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().published == true || isFaqAdmin() || isBootstrappedAdmin()
+      );
+      allow create: if isVerifiedUser() && isValidId(faqId) && isValidFaq(incoming()) &&
+        (isFaqAdmin() || isBootstrappedAdmin()) &&
+        incoming().id == faqId &&
+        (isBootstrappedAdmin() || (
+          incoming().created_by == request.auth.uid &&
+          incoming().updated_by == request.auth.uid
+        ));
+      allow update: if isVerifiedUser() && isValidId(faqId) && isValidFaq(incoming()) &&
+        (isFaqAdmin() || isBootstrappedAdmin()) &&
+        incoming().id == existing().id &&
+        incoming().created_at == existing().created_at &&
+        (isBootstrappedAdmin() || incoming().created_by == existing().created_by) &&
+        incoming().updated_by == request.auth.uid && (
+          isBootstrappedAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'question', 'answer', 'source_url', 'category', 'published', 'published_at', 'published_by', 'updated_at', 'updated_by', 'last_reviewed_at'
+          ])
+        );
+      allow delete: if isBootstrappedAdmin() || (
+        isVerifiedUser() && isValidId(faqId) && isFaqAdmin() &&
+        existing().published == false
+      );
+    }
+
+    // Conversations & Append-Only Messages
+    match /conversations/{conversationId} {
+      allow get: if isSignedIn() && isValidId(conversationId) && (
+        existing().user_id == request.auth.uid ||
+        (isStaff() && exists(/databases/$(database)/documents/conversation_tickets/$(conversationId))) ||
+        isBootstrappedAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().user_id == request.auth.uid ||
+        isBootstrappedAdmin()
+      );
+      allow create: if isVerifiedUser() && isValidId(conversationId) &&
+        isValidConversation(incoming()) &&
+        incoming().id == conversationId &&
+        (incoming().user_id == request.auth.uid || isBootstrappedAdmin());
+      allow update: if isVerifiedUser() && isValidId(conversationId) &&
+        isValidConversation(incoming()) &&
+        existing().user_id == request.auth.uid &&
+        incoming().id == existing().id &&
+        incoming().user_id == existing().user_id &&
+        incoming().created_at == existing().created_at &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'updated_at']);
+      allow delete: if isBootstrappedAdmin() && isValidId(conversationId);
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(conversationId) && isValidId(messageId) && (
+          get(/databases/$(database)/documents/conversations/$(conversationId)).data.user_id == request.auth.uid ||
+          (isStaff() && exists(/databases/$(database)/documents/conversation_tickets/$(conversationId))) ||
+          isBootstrappedAdmin()
+        );
+        allow list: if isSignedIn() && isValidId(conversationId) && (
+          get(/databases/$(database)/documents/conversations/$(conversationId)).data.user_id == request.auth.uid ||
+          (isStaff() && exists(/databases/$(database)/documents/conversation_tickets/$(conversationId))) ||
+          isBootstrappedAdmin()
+        );
+        allow create: if isVerifiedUser() && isValidId(conversationId) && isValidId(messageId) &&
+          isValidMessage(incoming()) &&
+          incoming().id == messageId &&
+          incoming().conversation_id == conversationId &&
+          (
+            getAfter(/databases/$(database)/documents/conversations/$(conversationId)).data.user_id == request.auth.uid ||
+            isBootstrappedAdmin()
+          ) && (
+            (
+              (!('answer_status' in incoming()) || incoming().answer_status != 'answered') &&
+              (!('kind' in incoming()) || incoming().kind != 'answer')
+            ) || (
+              incoming().faq_id is string &&
+              incoming().faq_id.size() > 0 &&
+              existsAfter(/databases/$(database)/documents/faqs/$(incoming().faq_id)) &&
+              getAfter(/databases/$(database)/documents/faqs/$(incoming().faq_id)).data.published == true
+            )
+          );
+        allow update: if false;
+        allow delete: if isBootstrappedAdmin() && isValidId(conversationId) && isValidId(messageId);
+      }
+    }
+
+    // Tickets & Append-Only Audit Events
+    match /tickets/{ticketId} {
+      allow get: if isSignedIn() && isValidId(ticketId) && (
+        existing().created_by == request.auth.uid || isStaff() || isBootstrappedAdmin()
+      );
+      allow list: if isSignedIn() && (
+        existing().created_by == request.auth.uid || isStaff() || isBootstrappedAdmin()
+      );
+      allow create: if isVerifiedUser() && isValidId(ticketId) &&
+        isValidTicket(incoming()) &&
+        incoming().id == ticketId &&
+        (
+          (
+            incoming().created_by == request.auth.uid &&
+            incoming().status == 'open' &&
+            incoming().assigned_to == null &&
+            incoming().version == 1 &&
+            exists(/databases/$(database)/documents/conversations/$(incoming().conversation_id)) &&
+            get(/databases/$(database)/documents/conversations/$(incoming().conversation_id)).data.user_id == request.auth.uid &&
+            existsAfter(/databases/$(database)/documents/conversation_active_tickets/$(incoming().conversation_id)) &&
+            existsAfter(/databases/$(database)/documents/conversation_tickets/$(incoming().conversation_id))
+          ) || isBootstrappedAdmin()
+        );
+      allow update: if isVerifiedUser() && isValidId(ticketId) &&
+        isValidTicket(incoming()) &&
+        isStaff() &&
+        incoming().id == existing().id &&
+        incoming().reference == existing().reference &&
+        incoming().conversation_id == existing().conversation_id &&
+        incoming().created_by == existing().created_by &&
+        incoming().created_at == existing().created_at &&
+        isValidTicketTransition(existing().status, incoming().status) && (
+          // Action 1: Assign or reassign (open -> assigned, assigned -> assigned, or legacy open -> in_progress)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assigned_to', 'updated_at', 'version']) &&
+            incoming().version == existing().version + 1 &&
+            (incoming().status == 'assigned' || incoming().status == 'in_progress') &&
+            incoming().assigned_to is string &&
+            isValidId(incoming().assigned_to)
+          ) ||
+          // Action 2: Resolve (assigned/in_progress -> resolved)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'resolution_note', 'updated_at', 'resolved_at', 'version']) &&
+            incoming().version == existing().version + 1 &&
+            (existing().status == 'assigned' || existing().status == 'in_progress') &&
+            incoming().status == 'resolved' &&
+            incoming().resolved_at is string
+          ) ||
+          // Action 3: Reopen (resolved -> open, clearing assigned_to & resolved_at)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'assigned_to', 'resolved_at', 'updated_at', 'version']) &&
+            incoming().version == existing().version + 1 &&
+            existing().status == 'resolved' &&
+            incoming().status == 'open' &&
+            incoming().assigned_to == null &&
+            incoming().resolved_at == null
+          ) ||
+          // Action 4: Legacy assignment field-only update on in_progress
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['assigned_to', 'updated_at', 'version']) &&
+            incoming().version == existing().version + 1 &&
+            existing().status == 'in_progress'
+          )
+        );
+      allow delete: if isBootstrappedAdmin() && isValidId(ticketId);
+
+      match /events/{eventId} {
+        allow get: if isSignedIn() && isValidId(ticketId) && isValidId(eventId) && (
+          get(/databases/$(database)/documents/tickets/$(ticketId)).data.created_by == request.auth.uid || isStaff() || isBootstrappedAdmin()
+        );
+        allow list: if isSignedIn() && isValidId(ticketId) && (
+          get(/databases/$(database)/documents/tickets/$(ticketId)).data.created_by == request.auth.uid || isStaff() || isBootstrappedAdmin()
+        );
+        allow create: if isVerifiedUser() && isValidId(ticketId) && isValidId(eventId) &&
+          isValidTicketEvent(incoming()) &&
+          incoming().id == eventId &&
+          incoming().ticket_id == ticketId &&
+          (
+            isBootstrappedAdmin() ||
+            (
+              incoming().actor_id == request.auth.uid && (
+                getAfter(/databases/$(database)/documents/tickets/$(ticketId)).data.created_by == request.auth.uid ||
+                isStaff()
+              )
+            )
+          );
+        allow update: if false;
+        allow delete: if isBootstrappedAdmin() && isValidId(ticketId) && isValidId(eventId);
+      }
+    }
+
+    // Unique lock per conversation (DB-2: UNIQUE(conversation_id))
+    match /conversation_active_tickets/{conversationId} {
+      allow get: if isSignedIn() && isValidId(conversationId) && (
+        existing().created_by == request.auth.uid || isStaff() || isBootstrappedAdmin()
+      );
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerifiedUser() && isValidId(conversationId) &&
+        isValidConversationLink(incoming()) &&
+        incoming().conversation_id == conversationId &&
+        existsAfter(/databases/$(database)/documents/conversations/$(conversationId)) &&
+        existsAfter(/databases/$(database)/documents/tickets/$(incoming().ticket_id)) &&
+        (
+          isBootstrappedAdmin() ||
+          isStaff() ||
+          (
+            incoming().created_by == request.auth.uid &&
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.user_id == request.auth.uid
+          )
+        );
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && isValidId(conversationId);
+    }
+
+    // Relational link authorizing staff to read ticket-linked conversations
+    match /conversation_tickets/{conversationId} {
+      allow get: if isSignedIn() && isValidId(conversationId) && (
+        existing().created_by == request.auth.uid || isStaff() || isBootstrappedAdmin()
+      );
+      allow list: if isBootstrappedAdmin();
+      allow create: if isVerifiedUser() && isValidId(conversationId) &&
+        isValidConversationLink(incoming()) &&
+        incoming().conversation_id == conversationId &&
+        existsAfter(/databases/$(database)/documents/conversations/$(conversationId)) &&
+        (
+          isBootstrappedAdmin() ||
+          (
+            incoming().created_by == request.auth.uid &&
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.user_id == request.auth.uid
+          )
+        );
+      allow update: if false;
+      allow delete: if isBootstrappedAdmin() && isValidId(conversationId);
+    }
+
+    // App Configuration (thresholds, mode, simulation hooks)
+    match /app_config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if false;
+      allow create, update: if isVerifiedUser() && isValidId(configId) &&
+        isValidAppConfig(incoming()) &&
+        incoming().id == configId &&
+        (isStaff() || isFaqAdmin() || isBootstrappedAdmin());
+      allow delete: if false;
+    }
+
+    // Acceptance Test Records (T1-T6, X1-X4)
+    match /acceptance_tests/{testId} {
+      allow get, list: if isSignedIn() && (isStaff() || isFaqAdmin() || isBootstrappedAdmin());
+      allow create, update: if isVerifiedUser() && isValidId(testId) &&
+        isValidAcceptanceTest(incoming()) &&
+        incoming().id == testId &&
+        (isStaff() || isFaqAdmin() || isBootstrappedAdmin());
+      allow delete: if isBootstrappedAdmin() && isValidId(testId);
+    }
+
+    // Connectivity probe
+    match /test/{docId} {
+      allow get: if isSignedIn() && isValidId(docId);
+      allow list, write: if false;
+    }
+  }
+}

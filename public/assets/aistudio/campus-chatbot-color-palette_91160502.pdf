@@ -1,0 +1,124 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >> >> /Contents 7 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+7 0 obj
+<< /Length 5535 >>
+stream
+1.000 1.000 1.000 rg 0 0 595 842 re f
+0.141 0.341 0.773 rg 42 698 511 102 re f
+1.000 1.000 1.000 rg BT /F1 9 Tf 62 774 Td (FRONTEND DESIGN GUIDE) Tj ET
+1.000 1.000 1.000 rg BT /F2 24 Tf 62 742 Td (Campus Support Chatbot) Tj ET
+1.000 1.000 1.000 rg BT /F1 11 Tf 62 718 Td (Color palette and usage instructions) Tj ET
+0.357 0.392 0.459 rg BT /F1 10 Tf 44 675 Td (Use a calm, trustworthy blue with warm neutral backgrounds. Keep conversations clear) Tj ET
+0.357 0.392 0.459 rg BT /F1 10 Tf 44 660 Td (and welcoming, with color guiding the most important actions.) Tj ET
+0.090 0.125 0.200 rg BT /F2 15 Tf 44 628 Td (CORE PALETTE) Tj ET
+0.961 0.969 0.984 rg 42 600 511 20 re f
+0.357 0.392 0.459 rg BT /F2 8 Tf 50 607 Td (ROLE) Tj ET
+0.357 0.392 0.459 rg BT /F2 8 Tf 165 607 Td (COLOR) Tj ET
+0.357 0.392 0.459 rg BT /F2 8 Tf 285 607 Td (SUGGESTED USE) Tj ET
+0.141 0.341 0.773 rg 50 578 20 16 re f
+0.090 0.125 0.200 rg BT /F1 9 Tf 80 580 Td (Primary) Tj ET
+0.357 0.392 0.459 rg BT /F3 9 Tf 165 580 Td (#2457C5) Tj ET
+0.090 0.125 0.200 rg BT /F1 9 Tf 285 580 Td (Main actions, links, active navigation) Tj ET
+0.863 0.886 0.925 rg 42 570 511 0.5 re f
+0.114 0.259 0.584 rg 50 553 20 16 re f
+0.090 0.125 0.200 rg BT /F1 9 Tf 80 555 Td (Primary hover) Tj ET
+0.357 0.392 0.459 rg BT /F3 9 Tf 165 555 Td (#1D4295) Tj ET
+0.090 0.125 0.200 rg BT /F1 9 Tf 285 555 Td (Hover and pressed states) Tj ET
+0.863 0.886 0.925 rg 42 545 511 0.5 re f
+0.961 0.969 0.984 rg 50 528 20 16 re f
+0.090 0.125 0.200 rg BT /F1 9 Tf 80 530 Td (Page background) Tj ET
+0.357 0.392 0.459 rg BT /F3 9 Tf 165 530 Td (#F5F7FB) Tj ET
+0.090 0.125 0.200 rg BT /F1 9 Tf 285 530 Td (App canvas and page background) Tj ET
+0.863 0.886 0.925 rg 42 520 511 0.5 re f
+1.000 1.000 1.000 rg 50 503 20 16 re f
+0.090 0.125 0.200 rg BT /F1 9 Tf 80 505 Td (Surface) Tj ET
+0.357 0.392 0.459 rg BT /F3 9 Tf 165 505 Td (#FFFFFF) Tj ET
+0.090 0.125 0.200 rg BT /F1 9 Tf 285 505 Td (Cards, forms, chat panels) Tj ET
+0.863 0.886 0.925 rg 42 495 511 0.5 re f
+0.090 0.125 0.200 rg 50 478 20 16 re f
+0.090 0.125 0.200 rg BT /F1 9 Tf 80 480 Td (Main text) Tj ET
+0.357 0.392 0.459 rg BT /F3 9 Tf 165 480 Td (#172033) Tj ET
+0.090 0.125 0.200 rg BT /F1 9 Tf 285 480 Td (Headings and primary content) Tj ET
+0.863 0.886 0.925 rg 42 470 511 0.5 re f
+0.357 0.392 0.459 rg 50 453 20 16 re f
+0.090 0.125 0.200 rg BT /F1 9 Tf 80 455 Td (Secondary text) Tj ET
+0.357 0.392 0.459 rg BT /F3 9 Tf 165 455 Td (#5B6475) Tj ET
+0.090 0.125 0.200 rg BT /F1 9 Tf 285 455 Td (Hints, timestamps, supporting labels) Tj ET
+0.863 0.886 0.925 rg 42 445 511 0.5 re f
+0.863 0.886 0.925 rg 50 428 20 16 re f
+0.090 0.125 0.200 rg BT /F1 9 Tf 80 430 Td (Border) Tj ET
+0.357 0.392 0.459 rg BT /F3 9 Tf 165 430 Td (#DCE2EC) Tj ET
+0.090 0.125 0.200 rg BT /F1 9 Tf 285 430 Td (Dividers, outlines, input borders) Tj ET
+0.863 0.886 0.925 rg 42 420 511 0.5 re f
+0.086 0.522 0.420 rg 50 403 20 16 re f
+0.090 0.125 0.200 rg BT /F1 9 Tf 80 405 Td (Success) Tj ET
+0.357 0.392 0.459 rg BT /F3 9 Tf 165 405 Td (#16856B) Tj ET
+0.090 0.125 0.200 rg BT /F1 9 Tf 285 405 Td (Resolved tickets and success feedback) Tj ET
+0.863 0.886 0.925 rg 42 395 511 0.5 re f
+0.659 0.365 0.000 rg 50 378 20 16 re f
+0.090 0.125 0.200 rg BT /F1 9 Tf 80 380 Td (Needs attention) Tj ET
+0.357 0.392 0.459 rg BT /F3 9 Tf 165 380 Td (#A85D00) Tj ET
+0.090 0.125 0.200 rg BT /F1 9 Tf 285 380 Td (Pending items and attention states) Tj ET
+0.863 0.886 0.925 rg 42 370 511 0.5 re f
+0.706 0.137 0.196 rg 50 353 20 16 re f
+0.090 0.125 0.200 rg BT /F1 9 Tf 80 355 Td (Error) Tj ET
+0.357 0.392 0.459 rg BT /F3 9 Tf 165 355 Td (#B42332) Tj ET
+0.090 0.125 0.200 rg BT /F1 9 Tf 285 355 Td (Errors and destructive-action feedback) Tj ET
+0.863 0.886 0.925 rg 42 345 511 0.5 re f
+0.090 0.125 0.200 rg BT /F2 15 Tf 44 315 Td (APPLY IT CONSISTENTLY) Tj ET
+0.961 0.969 0.984 rg 44 202 249 54 re f
+0.090 0.125 0.200 rg BT /F2 10 Tf 54 238 Td (Keep the layout calm) Tj ET
+0.357 0.392 0.459 rg BT /F1 8.5 Tf 54 221 Td (Use white and soft gray for most surfaces. Reser) Tj ET
+0.357 0.392 0.459 rg BT /F1 8.5 Tf 54 209 Td (ve deep blue for Send and Create ticket.) Tj ET
+0.961 0.969 0.984 rg 302 202 249 54 re f
+0.090 0.125 0.200 rg BT /F2 10 Tf 312 238 Td (Make chat easy to scan) Tj ET
+0.357 0.392 0.459 rg BT /F1 8.5 Tf 312 221 Td (Use white for user and staff messages; pale blue) Tj ET
+0.357 0.392 0.459 rg BT /F1 8.5 Tf 312 209 Td ( \(#EAF1FF\) for chatbot replies.) Tj ET
+0.961 0.969 0.984 rg 44 139 249 54 re f
+0.090 0.125 0.200 rg BT /F2 10 Tf 54 175 Td (Use status colors sparingly) Tj ET
+0.357 0.392 0.459 rg BT /F1 8.5 Tf 54 158 Td (Green, amber, and red should communicate status ) Tj ET
+0.357 0.392 0.459 rg BT /F1 8.5 Tf 54 146 Td (or feedback, not decorate large areas.) Tj ET
+0.961 0.969 0.984 rg 302 139 249 54 re f
+0.090 0.125 0.200 rg BT /F2 10 Tf 312 175 Td (Pair color with clear labels) Tj ET
+0.357 0.392 0.459 rg BT /F1 8.5 Tf 312 158 Td (Show Open, Assigned, and Resolved. Never make co) Tj ET
+0.357 0.392 0.459 rg BT /F1 8.5 Tf 312 146 Td (lor the only status cue.) Tj ET
+0.918 0.945 1.000 rg 44 76 507 48 re f
+0.141 0.341 0.773 rg 44 76 4 48 re f
+0.141 0.341 0.773 rg BT /F2 9 Tf 57 106 Td (ACCESSIBILITY CHECK) Tj ET
+0.090 0.125 0.200 rg BT /F1 8.5 Tf 57 91 Td (Keep text contrast strong; avoid large saturated blocks. Check contrast for small) Tj ET
+0.090 0.125 0.200 rg BT /F1 8.5 Tf 57 79 Td (and normal text in the actual interface before release.) Tj ET
+0.357 0.392 0.459 rg BT /F1 9 Tf 44 52 Td (Recommended direction: friendly, dependable, and easy to read.) Tj ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000261 00000 n 
+0000000331 00000 n 
+0000000406 00000 n 
+0000000474 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+6061
+%%EOF

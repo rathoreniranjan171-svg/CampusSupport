@@ -1,0 +1,6 @@
+{
+  "name": "Campus Support Chatbot",
+  "description": "Campus FAQ support assistant with grounded answers, visible source citations, staff handoff ticketing, FAQ management, and evaluation analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

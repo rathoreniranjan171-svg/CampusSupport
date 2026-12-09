@@ -1,0 +1,228 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated user account with canonical role (user, staff, faq_manager) and server-managed RBAC role flags.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "display_name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "role": { "type": "string", "enum": ["user", "staff", "faq_manager"] },
+        "roles": {
+          "type": "object",
+          "description": "Server-controlled role flags (staff, faq_admin)."
+        },
+        "roleLabel": { "type": "string", "maxLength": 64 },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "display_name", "email", "roles", "roleLabel", "created_at", "updated_at"]
+    },
+    "FAQ": {
+      "title": "FAQ",
+      "description": "Approved or draft campus FAQ record. Published FAQs require non-blank answer and valid http(s) source_url.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "question": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "answer": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "source_url": { "type": "string", "maxLength": 2048, "pattern": "^https?://[^\\s]+$" },
+        "published": { "type": "boolean" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "created_by": { "type": "string", "maxLength": 128 },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "updated_by": { "type": "string", "maxLength": 128 },
+        "published_at": { "type": "string", "format": "date-time" },
+        "published_by": { "type": "string", "maxLength": 128 },
+        "last_reviewed_at": { "type": "string", "format": "date-time" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 }
+      },
+      "required": ["id", "question", "answer", "published", "created_at", "created_by", "updated_at", "updated_by", "category"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "User chat session owned by an authenticated user. user_id is immutable after creation.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "user_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "user_id", "title", "created_at", "updated_at"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Append-only chat message in a conversation. Enforces answered => faq_id IS NOT NULL and faq_id IS NOT NULL => answered.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "conversation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["user", "assistant", "system", "bot", "staff"] },
+        "body": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "created_at": { "type": "string", "format": "date-time" },
+        "faq_id": { "type": "string", "maxLength": 128 },
+        "answer_status": { "type": "string", "enum": ["answered", "unresolved"] },
+        "faq_question_snapshot": { "type": "string", "maxLength": 300 },
+        "faq_source_url_snapshot": { "type": "string", "maxLength": 2048 },
+        "faq_updated_at": { "type": "string", "format": "date-time" },
+        "faq_last_reviewed_at_snapshot": { "type": "string", "format": "date-time" },
+        "kind": { "type": "string", "enum": ["text", "answer", "clarification", "fallback"] },
+        "match_score": { "type": "number" },
+        "mode": { "type": "string", "enum": ["mock", "api"] },
+        "clarification_options": { "type": "array" },
+        "phrasing_fallback_notice": { "type": "boolean" },
+        "outdated_notice": { "type": "string", "maxLength": 300 },
+        "request_id": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "conversation_id", "role", "body", "created_at"]
+    },
+    "Ticket": {
+      "title": "Ticket",
+      "description": "Support handoff ticket uniquely linked to one conversation (UNIQUE(conversation_id)).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reference": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "conversation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["open", "assigned", "resolved", "in_progress"] },
+        "assigned_to": { "type": "string", "maxLength": 128 },
+        "created_by": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "trigger_message_id": { "type": "string", "maxLength": 128 },
+        "user_note": { "type": "string", "maxLength": 500 },
+        "resolution_note": { "type": "string", "maxLength": 2000 },
+        "faq_suggestion_note": { "type": "string", "maxLength": 500 },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "resolved_at": { "type": "string", "format": "date-time" },
+        "version": { "type": "integer" }
+      },
+      "required": ["id", "reference", "conversation_id", "status", "created_by", "created_at", "updated_at", "version"]
+    },
+    "TicketEvent": {
+      "title": "TicketEvent",
+      "description": "Append-only audit log event written atomically with every ticket creation, assignment, or status transition.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ticket_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "created_at": { "type": "string", "format": "date-time" },
+        "actor_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "event_type": { "type": "string", "enum": ["created", "assigned", "status_changed", "note_added", "follow_up_added", "faq_suggested"] },
+        "old_status": { "type": "string", "maxLength": 64 },
+        "new_status": { "type": "string", "maxLength": 64 },
+        "note": { "type": "string", "maxLength": 2000 },
+        "from_value": { "type": "string", "maxLength": 200 },
+        "to_value": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["id", "ticket_id", "created_at", "actor_id"]
+    },
+    "ConversationTicketLink": {
+      "title": "ConversationTicketLink",
+      "description": "Atomic uniqueness lock guaranteeing UNIQUE(conversation_id) across tickets and enabling staff context access.",
+      "type": "object",
+      "properties": {
+        "conversation_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ticket_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "created_by": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["conversation_id", "ticket_id", "created_by", "created_at"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Server-side matcher thresholds (T and G), assistive mode, and failure simulation hooks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "thresholdT": { "type": "number" },
+        "marginM": { "type": "number" },
+        "mode": { "type": "string", "enum": ["mock", "api"] },
+        "simulateApiOutage": { "type": "boolean" },
+        "simulateSearchFailure": { "type": "boolean" },
+        "simulateTicketError": { "type": "boolean" },
+        "simulateOffline": { "type": "boolean" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "updated_by": { "type": "string", "maxLength": 128 },
+        "schema_epoch": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["id", "thresholdT", "marginM", "mode", "simulateApiOutage", "simulateTicketError", "simulateOffline", "updated_at"]
+    },
+    "AcceptanceTestRecord": {
+      "title": "AcceptanceTestRecord",
+      "description": "Recorded canonical acceptance tests (T1-T6) and extra checks (X1-X4).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 32 },
+        "scenario": { "type": "string", "maxLength": 200 },
+        "setup": { "type": "string", "maxLength": 400 },
+        "action": { "type": "string", "maxLength": 400 },
+        "expectedResult": { "type": "string", "maxLength": 600 },
+        "required": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "pass", "fail"] },
+        "tester": { "type": "string", "maxLength": 120 },
+        "testedAt": { "type": "string", "format": "date-time" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "evidenceFile": { "type": "string", "maxLength": 200 }
+      },
+      "required": ["id", "scenario", "status", "required"]
+    },
+    "ConnectionProbe": {
+      "title": "ConnectionProbe",
+      "description": "Lightweight Firestore connectivity verification document.",
+      "type": "object",
+      "properties": {
+        "ok": { "type": "boolean" }
+      },
+      "required": ["ok"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Authenticated user profiles with canonical role and RBAC role flags."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FAQ" },
+      "description": "Campus FAQ knowledge base entries (published and draft)."
+    },
+    "/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "User chat conversation headers."
+    },
+    "/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Ordered, append-only messages belonging to a conversation."
+    },
+    "/tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/Ticket" },
+      "description": "Staff handoff tickets uniquely linked to conversations."
+    },
+    "/tickets/{ticketId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/TicketEvent" },
+      "description": "Append-only audit trail of ticket assignments and status changes."
+    },
+    "/conversation_active_tickets/{conversationId}": {
+      "schema": { "$ref": "#/entities/ConversationTicketLink" },
+      "description": "Atomic uniqueness lock guaranteeing UNIQUE(conversation_id) per ticket."
+    },
+    "/conversation_tickets/{conversationId}": {
+      "schema": { "$ref": "#/entities/ConversationTicketLink" },
+      "description": "Relational link granting staff read access only to conversations that have a ticket."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "System matcher thresholds, assistive mode, and simulation settings."
+    },
+    "/acceptance_tests/{testId}": {
+      "schema": { "$ref": "#/entities/AcceptanceTestRecord" },
+      "description": "Canonical T1-T6 and X1-X4 evaluation test records."
+    },
+    "/test/{docId}": {
+      "schema": { "$ref": "#/entities/ConnectionProbe" },
+      "description": "Connectivity verification document."
+    }
+  }
+}

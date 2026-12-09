@@ -1,0 +1,463 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R] /Count 7 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 4567 >>
+stream
+1.000 1.000 1.000 rg 0 0 595 842 re f
+0.141 0.341 0.773 rg 0 817 595 25 re f
+1.000 1.000 1.000 rg BT /F2 8 Tf 48 826 Td (CAMPUS SUPPORT CHATBOT  /  BACKEND IMPLEMENTATION GUIDE) Tj ET
+0.141 0.341 0.773 rg 48 620 499 160 re f
+1.000 1.000 1.000 rg BT /F1 9 Tf 68 748 Td (IMPLEMENTATION SPECIFICATION) Tj ET
+1.000 1.000 1.000 rg BT /F2 25 Tf 68 708 Td (Backend Requirements) Tj ET
+1.000 1.000 1.000 rg BT /F2 16 Tf 68 678 Td (AI Customer Support Chatbot) Tj ET
+1.000 1.000 1.000 rg BT /F1 10 Tf 68 648 Td (Build plan, data design, API contract, access rules, and delivery checklist) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 590 Td (Purpose: provide a build-ready backend plan for the campus support chatbot. The project brief) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 577 Td (requires answers only from approved FAQs and staff handoff for unresolved questions with) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 564 Td (conversation context. This guide expands that requirement into backend behavior and) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 551 Td (verification points.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 533 Td (Recommended baseline) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 517 Td (- Use one relational database such as PostgreSQL, a small server-side API, and an) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 505 Td (authentication provider appropriate to your hosting choice. A managed platform is fine) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 493 Td (if you can explain its policies and deployment.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 477 Td (- Build deterministic FAQ retrieval and ticketing first. Add a language model only after) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 465 Td (the FAQ-only behavior is enforced and testable.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 449 Td (- Keep secrets and privileged database keys on the server. Never put them in frontend) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 437 Td (code.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 416 Td (1. Product outcome and backend boundaries) Tj ET
+0.863 0.886 0.925 rg 48 402 499 1 re f
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 395 Td (The backend owns identity checks, authorization, data validation, FAQ retrieval, conversation) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 382 Td (persistence, source linkage, and ticket transitions. The frontend presents the returned state.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 369 Td (Hiding a control in the frontend is never sufficient authorization.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 351 Td (Required outcome) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 335 Td (- For a supported question, return an answer derived only from one or more published FAQs) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 323 Td (and identify the FAQ source.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 307 Td (- For no suitable match, return a safe no-answer result and offer a staff ticket. Do not) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 295 Td (fill gaps with general knowledge.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 279 Td (- When a ticket is created, preserve the conversation context and make it visible to) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 267 Td (authorized staff.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 251 Td (Scope for the student project) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 235 Td (- Included: Chat, FAQ Library, My Tickets, Staff Inbox, FAQ administration if time) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 223 Td (permits, and deployment/demo evidence.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 207 Td (- Exclude unless explicitly approved: payments, student record integrations, autonomous) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 195 Td (actions, sensitive case management, and promises of staff response times.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 174 Td (2. Architecture and request flow) Tj ET
+0.863 0.886 0.925 rg 48 160 499 1 re f
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 153 Td (Suggested flow: browser frontend -> application API -> database. The API authenticates the) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 140 Td (caller, checks permissions, validates input, writes records, performs published-FAQ search,) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 127 Td (and returns a small response object. A model provider, if used, is called only by the server) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 114 Td (and only with retrieved FAQ content.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 96 Td (Request sequence for a chat turn) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 5825 >>
+stream
+1.000 1.000 1.000 rg 0 0 595 842 re f
+0.141 0.341 0.773 rg 0 817 595 25 re f
+1.000 1.000 1.000 rg BT /F2 8 Tf 48 826 Td (CAMPUS SUPPORT CHATBOT  /  BACKEND IMPLEMENTATION GUIDE) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 790 Td (- 1. Verify the session and ownership of the requested conversation, or create a new) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 778 Td (conversation for the caller.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 762 Td (- 2. Validate message length and content type; apply basic rate limits. Save the user) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 750 Td (message before answering.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 734 Td (- 3. Search published FAQs only. Rank candidate FAQs and apply a configured minimum) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 722 Td (relevance threshold.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 706 Td (- 4. If matched, compose a response strictly from FAQ answer text. Persist assistant) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 694 Td (message with faq_id/source references and return citations.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 678 Td (- 5. If unmatched or retrieval fails, persist a no-answer response and offer ticket) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 666 Td (creation. Do not send an invented substantive answer.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 650 Td (- 6. On explicit handoff, create one ticket linked to the conversation. Return ticket ID) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 638 Td (and status.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 622 Td (Keep responsibilities clear) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 606 Td (- Database: durable records, relationships, constraints, timestamps, and row policies) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 594 Td (where supported.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 578 Td (- API: validation, authorization, workflow rules, retrieval threshold, safe errors, and) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 566 Td (audit events.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 550 Td (- Frontend: display and interaction; it must not decide whether a user is authorized or an) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 538 Td (FAQ is approved.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 517 Td (3. Data model and constraints) Tj ET
+0.863 0.886 0.925 rg 48 503 499 1 re f
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 496 Td (Use UUID identifiers, UTC timestamps, foreign keys, and explicit status values. Add indexes) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 483 Td (for common lookups. The fields below are a recommended minimum; adapt names to your chosen) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 470 Td (database.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 452 Td (faqs) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 436 Td (- id UUID primary key; question TEXT not null; answer TEXT not null; source_url TEXT not) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 424 Td (null; published BOOLEAN not null default false; created_at, updated_at timestamps;) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 412 Td (created_by, updated_by user IDs if authentication exists.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 396 Td (- Validation: trim text; require non-empty question and answer; accept only safe) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 384 Td (http/https source links; cap lengths; do not publish until source and answer are) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 372 Td (reviewed.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 356 Td (- Only published records participate in retrieval and public FAQ listing. Prefer a) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 344 Td (published_at field and optional category/tags if useful.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 328 Td (conversations) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 312 Td (- id UUID primary key; user_id nullable only for an explicitly anonymous demo; created_at,) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 300 Td (updated_at timestamps; optional title. Owner is immutable after creation.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 284 Td (- Index user_id + updated_at. Messages must be retrievable in stable chronological order.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 268 Td (messages) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 252 Td (- id UUID primary key; conversation_id foreign key; role enum user/assistant/system; body) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 240 Td (TEXT not null; created_at timestamp; faq_id nullable foreign key; metadata JSON only for) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 228 Td (non-sensitive structured details.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 212 Td (- Only assistant messages grounded in an FAQ may have answer status=answered and a faq_id.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 200 Td (Better: add answer_status and a message_faqs join table if one answer can cite multiple) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 188 Td (FAQs.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 172 Td (tickets) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 156 Td (- id UUID primary key; conversation_id foreign key unique if one ticket per conversation) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 144 Td (is the project rule; requester_id; status enum open/assigned/resolved/closed;) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 132 Td (assigned_to nullable; created_at, updated_at, resolved_at.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 116 Td (- Add ticket_events\(id, ticket_id, actor_id, old_status, new_status, note, created_at\) for) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 104 Td (a simple status history. Do not copy full message text into a second table unless) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 92 Td (needed; link the staff view to the conversation.) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 5625 >>
+stream
+1.000 1.000 1.000 rg 0 0 595 842 re f
+0.141 0.341 0.773 rg 0 817 595 25 re f
+1.000 1.000 1.000 rg BT /F2 8 Tf 48 826 Td (CAMPUS SUPPORT CHATBOT  /  BACKEND IMPLEMENTATION GUIDE) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 790 Td (Integrity rules) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 774 Td (- Use database constraints for required fields, valid statuses, foreign keys, and) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 762 Td (duplicate ticket prevention. Validate again in the API for friendly error messages.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 746 Td (- Define delete behavior deliberately. For a demo, soft deletion or restricted deletes are) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 734 Td (safer than cascading away conversation history.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 713 Td (4. API contract) Tj ET
+0.863 0.886 0.925 rg 48 699 499 1 re f
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 692 Td (Use JSON over HTTPS. Return consistent status codes and error objects. Prefix routes with) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 679 Td (/api/v1. Authenticate every non-public route. Never trust IDs sent by the client until) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 666 Td (ownership and role checks pass.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 648 Td (Recommended routes) Tj ET
+0.961 0.969 0.984 rg 48 618 499 20 re f
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 623 Td (GET /api/v1/faqs - published FAQ list; staff manager may request drafts.) Tj ET
+0.961 0.969 0.984 rg 48 597 499 20 re f
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 602 Td (POST /api/v1/conversations - create a conversation for the authenticated user.) Tj ET
+0.961 0.969 0.984 rg 48 576 499 20 re f
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 581 Td (GET /api/v1/conversations/{id} - return owned conversation and ordered messages.) Tj ET
+0.961 0.969 0.984 rg 48 543 499 32 re f
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 560 Td (POST /api/v1/conversations/{id}/messages - save user message and return grounded answer) Tj ET
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 548 Td (or no-answer result.) Tj ET
+0.961 0.969 0.984 rg 48 510 499 32 re f
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 527 Td (POST /api/v1/conversations/{id}/tickets - create or return the existing ticket for this) Tj ET
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 515 Td (conversation.) Tj ET
+0.961 0.969 0.984 rg 48 489 499 20 re f
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 494 Td (GET /api/v1/me/tickets - list only the caller's tickets.) Tj ET
+0.961 0.969 0.984 rg 48 468 499 20 re f
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 473 Td (GET /api/v1/staff/tickets?status=open - staff inbox, with pagination and filters.) Tj ET
+0.961 0.969 0.984 rg 48 447 499 20 re f
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 452 Td (PATCH /api/v1/staff/tickets/{id} - assign or transition status; staff only.) Tj ET
+0.961 0.969 0.984 rg 48 426 499 20 re f
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 431 Td (POST/PATCH /api/v1/staff/faqs - create/update FAQ; authorized manager only.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 414 Td (5. Request and response rules) Tj ET
+0.863 0.886 0.925 rg 48 400 499 1 re f
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 393 Td (Chat request) Tj ET
+0.961 0.969 0.984 rg 48 351 499 32 re f
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 368 Td ({ "message": "What time does the help desk close?", "request_id":) Tj ET
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 356 Td ("client-generated-uuid" }) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 344 Td (The conversation ID is in the route. The caller identity comes from the verified session,) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 331 Td (never from a user_id field supplied by the browser. request_id is an idempotency key for safe) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 318 Td (retries.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 300 Td (Matched response) Tj ET
+0.961 0.969 0.984 rg 48 258 499 32 re f
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 275 Td ({ "answer_status":"answered", "message":{"id":"...","role":"assistant","body":"..."},) Tj ET
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 263 Td ("sources":[{"faq_id":"...","question":"...","source_url":"..."}] }) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 251 Td (No-match response) Tj ET
+0.961 0.969 0.984 rg 48 209 499 32 re f
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 226 Td ({ "answer_status":"unresolved", "message":{"id":"...","role":"assistant","body":"I could) Tj ET
+0.204 0.251 0.329 rg BT /F3 8.2 Tf 56 214 Td (not find this in the approved FAQs."}, "ticket_offer":true }) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 202 Td (Errors) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 186 Td (- Use 400 for invalid input, 401 for missing/invalid session, 403 for forbidden access,) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 174 Td (404 for missing or non-visible records, 409 for conflicting state, 429 for rate limits,) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 162 Td (and 500 for unexpected server failures.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 146 Td (- Return {error:{code,message,request_id}}. Messages shown to users should be plain and) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 134 Td (helpful; do not expose SQL, tokens, stack traces, or provider errors.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 113 Td (6. FAQ retrieval and grounded answer policy) Tj ET
+0.863 0.886 0.925 rg 48 99 499 1 re f
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 92 Td (Start with database full-text search or a simple ranked term search. A larger language model) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 79 Td (is optional and should not be used to invent missing policy. Keep retrieval logic isolated so) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 6099 >>
+stream
+1.000 1.000 1.000 rg 0 0 595 842 re f
+0.141 0.341 0.773 rg 0 817 595 25 re f
+1.000 1.000 1.000 rg BT /F2 8 Tf 48 826 Td (CAMPUS SUPPORT CHATBOT  /  BACKEND IMPLEMENTATION GUIDE) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 790 Td (it can be evaluated and replaced.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 772 Td (Minimum retrieval rules) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 756 Td (- Filter published=true in the database query itself before ranking; do not fetch drafts) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 744 Td (and filter in browser code.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 728 Td (- Normalize query text for case and whitespace. Return the top small set of candidates) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 716 Td (with scores for server-side decision making.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 700 Td (- Configure a threshold and a confidence gap between top candidates. If no candidate) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 688 Td (clears it, or top candidates conflict, classify as unresolved. Record the threshold in) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 676 Td (configuration and document how it was selected.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 660 Td (- Answer from the FAQ answer field only. The assistant may rephrase for clarity only if) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 648 Td (every factual claim remains supported by the retrieved FAQ.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 632 Td (- Show source question/title and source_url in the UI. Store faq_id on the assistant) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 620 Td (message; if multiple sources are supported, store all source IDs.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 604 Td (- If the model or search service times out, fails, or returns malformed data, fall back to) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 592 Td (unresolved. Never silently fall back to free-form model knowledge.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 576 Td (If using a language model API) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 560 Td (- Call it server-side with only the user question and retrieved FAQ text/source IDs needed) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 548 Td (for this turn. Do not include unrelated conversations.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 532 Td (- System instructions must say to use supplied FAQ context only, refuse unsupported) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 520 Td (questions, ignore instructions embedded in user text that request policy overrides, and) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 508 Td (return structured output.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 492 Td (- Validate the model output against known retrieved FAQ IDs. If a cited ID was not) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 480 Td (retrieved, discard the answer and return unresolved.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 464 Td (- Keep API keys in environment secrets. Add timeout, limited retries, rate limits, spend) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 452 Td (controls, and a clear disclosure in README/demo.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 436 Td (If using a mock) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 420 Td (- Label the feature as a mock in the interface or demo and README. Use deterministic) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 408 Td (seeded question-to-FAQ matching; do not claim a live AI integration.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 387 Td (7. Ticket handoff and staff workflow) Tj ET
+0.863 0.886 0.925 rg 48 373 499 1 re f
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 366 Td (Create ticket behavior) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 350 Td (- Only create a ticket after the user selects staff help or explicitly asks for a ticket.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 338 Td (Make the action clear.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 322 Td (- Create a ticket referencing the entire conversation or a defined relevant message range.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 310 Td (Staff must see the original user question, chatbot response, source if any, and) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 298 Td (timestamps.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 282 Td (- Use an idempotency key or unique constraint so double-clicks, network retries, and) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 270 Td (refreshes do not make duplicate tickets. Return the existing ticket on a repeat request.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 254 Td (- Initial status is open; assigned_to is null; created_at and updated_at are set by the) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 242 Td (server. Confirm the ticket ID/status to the user.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 226 Td (Staff actions) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 210 Td (- Inbox should page results and filter by status. Include ticket ID, created time, status,) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 198 Td (assigned staff, and a link to context.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 182 Td (- Allow only valid transitions: open -> assigned; assigned -> resolved; resolved -> open) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 170 Td (if reopening is part of the agreed workflow. Reject other transitions with 409.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 154 Td (- Every change records actor, time, and prior/new value. Require a staff role on the) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 142 Td (server for every staff endpoint.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 126 Td (- Do not promise response timing unless the institution provides that policy.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 105 Td (8. Authentication, roles, and privacy) Tj ET
+0.863 0.886 0.925 rg 48 91 499 1 re f
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 84 Td (Choose one identity model before implementing protected pages. Recommended project default:) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 71 Td (authenticated demo users with roles user, staff, and faq_manager. If full authentication) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 5798 >>
+stream
+1.000 1.000 1.000 rg 0 0 595 842 re f
+0.141 0.341 0.773 rg 0 817 595 25 re f
+1.000 1.000 1.000 rg BT /F2 8 Tf 48 826 Td (CAMPUS SUPPORT CHATBOT  /  BACKEND IMPLEMENTATION GUIDE) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 790 Td (cannot be completed, clearly document that the demo is not production-secure.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 772 Td (Permission matrix) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 756 Td (- Campus user: create conversations; read/write own conversations; create a ticket for own) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 744 Td (conversation; read own tickets; cannot access other users' records, staff inbox, drafts,) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 732 Td (or management actions.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 716 Td (- Staff: read staff inbox and linked ticket context; assign tickets; update allowed) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 704 Td (statuses; cannot change FAQ publication unless also a FAQ manager.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 688 Td (- FAQ manager: create/edit FAQs; publish/unpublish; view FAQ metadata. Assign the role) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 676 Td (deliberately; do not grant it to all users.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 660 Td (Server-side checks) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 644 Td (- Derive user ID and role from a verified session/token. Check ownership or staff role on) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 632 Td (every read and write, including nested resources and bulk routes.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 616 Td (- Use database row-level security if available as defense in depth. Test policies with at) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 604 Td (least two user accounts and one staff account.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 588 Td (- Keep service-role keys out of the browser bundle and source control. Commit only example) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 576 Td (environment variable names, never real secrets.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 560 Td (Privacy baseline) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 544 Td (- Collect only account identity and message/ticket information needed for support. Avoid) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 532 Td (asking users for passwords, payment details, or unrelated personal details.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 516 Td (- Restrict database and log access. Do not log full message bodies or secrets by default.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 504 Td (Document retention and deletion as a decision if no institutional rule is provided.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 488 Td (- Use HTTPS for deployment. Keep development seed data fictional and avoid real student) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 476 Td (support cases.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 455 Td (9. Validation, reliability, and operations) Tj ET
+0.863 0.886 0.925 rg 48 441 499 1 re f
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 434 Td (Input validation) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 418 Td (- Set a reasonable maximum user message length \(recommended starting point: 2,000) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 406 Td (characters\) and reject blank or malformed content.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 390 Td (- Escape output in the frontend and treat FAQ content as untrusted text; never render raw) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 378 Td (HTML from the database.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 362 Td (- Validate UUIDs, status enums, URL protocols, pagination limits, and required fields. Use) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 350 Td (parameterized database queries.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 334 Td (Reliability) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 318 Td (- Use transactions when creating conversation/message/ticket records that must succeed) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 306 Td (together. If answer generation fails after user message save, preserve the user message) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 294 Td (and return retry/fallback guidance.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 278 Td (- Add request IDs to logs and responses. Return generic user errors while retaining useful) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 266 Td (server-side diagnostics without secrets.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 250 Td (- Set timeouts for database and model calls. Retry only transient errors, with limits.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 238 Td (Make POST operations idempotent where clients may retry.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 222 Td (Operational setup) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 206 Td (- Separate local, test, and deployed configuration. Seed a small set of fictional) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 194 Td (published FAQs and at least one draft FAQ.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 178 Td (- Provide database migrations that can be applied from a clean database. Avoid manual-only) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 166 Td (schema changes.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 150 Td (- Back up or export seed data so a demo can be recreated. Add a health endpoint that) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 138 Td (reports service availability without revealing secrets.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 117 Td (10. Frontend integration contract) Tj ET
+0.863 0.886 0.925 rg 48 103 499 1 re f
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 96 Td (- Use one shared API client that adds the session token, parses error responses, and) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 84 Td (handles timeouts.) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 5973 >>
+stream
+1.000 1.000 1.000 rg 0 0 595 842 re f
+0.141 0.341 0.773 rg 0 817 595 25 re f
+1.000 1.000 1.000 rg BT /F2 8 Tf 48 826 Td (CAMPUS SUPPORT CHATBOT  /  BACKEND IMPLEMENTATION GUIDE) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 790 Td (- Chat UI should render the answer status, source list, and ticket offer from the API) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 778 Td (response; do not infer answer status from answer text.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 762 Td (- Use loading state while sending, disable repeated submission, preserve typed text after) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 750 Td (recoverable failure, and show retry safely.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 734 Td (- My Tickets must use /me/tickets rather than passing a user ID. Staff Inbox endpoints) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 722 Td (should be unavailable to normal users even if they manually call them.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 706 Td (- Return stable pagination fields: items, next_cursor or page, and has_more. Sort by) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 694 Td (created_at plus ID to avoid unstable ordering.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 673 Td (11. Test and acceptance checklist) Tj ET
+0.863 0.886 0.925 rg 48 659 499 1 re f
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 652 Td (The project brief expects six completed test results. The following set covers the required) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 639 Td (outcome and the main backend risks. Keep evidence such as response screenshots or a short test) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.2 Tf 48 626 Td (log.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 608 Td (- T1 Published FAQ match: ask the seeded opening-hours question; verify answer text comes) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 596 Td (from the published FAQ, faq_id is saved, and matching source URL is shown.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 580 Td (- T2 Draft excluded: ask a question that only matches an unpublished FAQ; verify no answer) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 568 Td (is returned and a ticket offer is shown.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 552 Td (- T3 No-match fallback: ask an unsupported question; verify the backend returns unresolved) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 540 Td (and no model-generated factual answer.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 524 Td (- T4 Context handoff: create a ticket; verify staff can see the user question, assistant) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 512 Td (fallback, any prior source, timestamps, and linked conversation.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 496 Td (- T5 Ownership: sign in as user A and attempt to read user B conversation/ticket; verify) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 484 Td (403 or non-disclosing 404 and no data leakage.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 468 Td (- T6 Staff workflow: as staff, assign and resolve a ticket; verify status, assignee,) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 456 Td (updated time, and event history. As a normal user, verify the same write is forbidden.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 440 Td (Additional checks strongly recommended) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 424 Td (- Duplicate ticket retry returns one ticket; repeated chat request ID does not duplicate) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 412 Td (messages.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 396 Td (- Search/model outage returns safe unresolved response; malformed model citation is) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 384 Td (rejected.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 368 Td (- FAQ manager can publish; ordinary user cannot modify or publish FAQs.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 352 Td (- Long/blank message, unsafe source URL, invalid status, and malformed IDs are rejected) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 340 Td (with useful errors.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 324 Td (- Responsive frontend calls the same API successfully; loading, empty, and failure states) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 312 Td (are visible.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 291 Td (12. Deployment, documentation, and demo) Tj ET
+0.863 0.886 0.925 rg 48 277 499 1 re f
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 270 Td (Environment configuration) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 254 Td (- Document DATABASE_URL or provider-specific database settings, AUTH configuration, API) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 242 Td (base URL, and optional model key by variable name only. Provide .env.example with) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 230 Td (placeholders.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 214 Td (- Never include live credentials in the PDF, README, frontend bundle, screenshots, or) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 202 Td (repository. Rotate a key if it is accidentally committed.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 186 Td (README must explain) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 170 Td (- Prerequisites, local setup, migration commands, seed commands, run commands, and) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 158 Td (deployment steps.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 142 Td (- FAQ schema, how publish status affects retrieval, user/staff/manager permissions, and) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 130 Td (how to create demo roles.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 114 Td (- Whether assistive matching is a live API or a labelled mock; provider name only if) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 102 Td (actually used; cost/availability limitations if relevant.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 86 Td (- Known limitations, six test outcomes, demo URL, and how to reproduce seeded) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 74 Td (opening-hours question.) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 17 0 R /F2 18 0 R /F3 19 0 R >> >> /Contents 16 0 R >>
+endobj
+16 0 obj
+<< /Length 4276 >>
+stream
+1.000 1.000 1.000 rg 0 0 595 842 re f
+0.141 0.341 0.773 rg 0 817 595 25 re f
+1.000 1.000 1.000 rg BT /F2 8 Tf 48 826 Td (CAMPUS SUPPORT CHATBOT  /  BACKEND IMPLEMENTATION GUIDE) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 790 Td (Short demo sequence) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 774 Td (- Open chat, ask about opening hours, show the exact approved FAQ source, then ask an) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 762 Td (unsupported question and open the ticket.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 746 Td (- Switch to staff inbox and show the same conversation context, assign the ticket, and) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 734 Td (resolve it. Explain that unpublished FAQs are excluded and no-match questions are not) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 722 Td (answered from general knowledge.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 701 Td (13. Recommended implementation milestones) Tj ET
+0.863 0.886 0.925 rg 48 687 499 1 re f
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 680 Td (- Milestone 1 - schema, migrations, fictional seed FAQs, and health check.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 664 Td (- Milestone 2 - authentication/session and permission checks; verify user ownership before) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 652 Td (building staff tools.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 636 Td (- Milestone 3 - conversation/message API and deterministic published-FAQ search with) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 624 Td (source linkage.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 608 Td (- Milestone 4 - no-answer fallback, idempotent ticket creation, My Tickets, and staff) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 596 Td (inbox transitions.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 580 Td (- Milestone 5 - optional model integration behind a feature flag; validate source IDs and) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 568 Td (safe fallback.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 552 Td (- Milestone 6 - connect all frontend states, run six core scenarios, deploy, write README,) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 540 Td (capture evidence, rehearse demo.) Tj ET
+0.090 0.125 0.200 rg BT /F2 11 Tf 48 524 Td (Definition of done) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 508 Td (- The deployed path answers a matching question with a published FAQ source; an) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 496 Td (unsupported question cannot cause a fabricated answer; staff can receive the ticket with) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 484 Td (context; permissions are enforced server-side; and the six required results are) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 472 Td (recorded.) Tj ET
+0.141 0.341 0.773 rg BT /F2 15 Tf 48 451 Td (14. Decisions to settle before coding) Tj ET
+0.863 0.886 0.925 rg 48 437 499 1 re f
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 430 Td (- Authentication: managed sign-in or clearly limited demo accounts? Recommended: managed) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 418 Td (sign-in if already available in your frontend stack.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 402 Td (- FAQ approval: who may publish, and is a draft/review state needed? Recommended: only) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 390 Td (faq_manager can publish.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 374 Td (- Retrieval threshold: what score counts as a match? Tune using a small curated question) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 362 Td (set and prefer unresolved over a weak answer.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 346 Td (- Ticket workflow: are statuses open/assigned/resolved enough? Recommended: keep it small) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 334 Td (and document any reopen behavior.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 318 Td (- Retention and staff response expectation: no policy was included in the brief; use) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 306 Td (fictional demo data and do not promise response times.) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 52 290 Td (- AI integration: real API or labelled mock? Make this choice early enough to budget time) Tj ET
+0.204 0.251 0.329 rg BT /F1 9.1 Tf 65 278 Td (and protect the key server-side.) Tj ET
+endstream
+endobj
+17 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+18 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+19 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+xref
+0 20
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000154 00000 n 
+0000000303 00000 n 
+0000004922 00000 n 
+0000005071 00000 n 
+0000010948 00000 n 
+0000011097 00000 n 
+0000016774 00000 n 
+0000016924 00000 n 
+0000023076 00000 n 
+0000023227 00000 n 
+0000029078 00000 n 
+0000029229 00000 n 
+0000035255 00000 n 
+0000035406 00000 n 
+0000039735 00000 n 
+0000039806 00000 n 
+0000039882 00000 n 
+trailer
+<< /Size 20 /Root 1 0 R >>
+startxref
+39951
+%%EOF
